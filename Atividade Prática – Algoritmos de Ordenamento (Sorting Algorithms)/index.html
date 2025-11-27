@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Algoritmos de Ordenação Animados</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-bottom: 25px;
+        color: #4fc3f7;
+    }
+
+    #container {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 6px;
+        height: 330px;
+        margin-top: 20px;
+    }
+
+    .bar {
+        width: 30px;
+        background: cyan;
+        transition: 0.25s;
+        border-radius: 6px;
+        position: relative;
+    }
+
+    /* Tooltip */
+    .bar:hover::after {
+        content: attr(data-value);
+        position: absolute;
+        top: -25px;
+        left: 0;
+        right: 0;
+        margin: auto;
+        background: #333;
+        padding: 5px;
+        border-radius: 5px;
+        font-size: 14px;
+        width: 35px;
+        color: white;
+        text-align: center;
+    }
+
+    input {
+        padding: 10px;
+        width: 320px;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .btn-area {
+        margin-bottom: 15px;
+    }
+
+    button {
+        padding: 12px 20px;
+        border: none;
+        background: #4fc3f7;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+        margin: 5px;
+    }
+
+    button:hover {
+        background: #0288d1;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Algoritmos de Ordenação Animados</h1>
+
+<input id="valores" placeholder="Ex: 5,3,9,1,4">
+
+<div class="btn-area">
+    <button onclick="iniciar('bubble')">Bubble Sort</button>
+    <button onclick="iniciar('selection')">Selection Sort</button>
+    <button onclick="iniciar('insertion')">Insertion Sort</button>
+    <button onclick="iniciar('merge')">Merge Sort</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+
+/* === Sons === */
+let beep = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+let swap = new Audio("https://actions.google.com/sounds/v1/cartoon/pop.ogg");
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    FUNÇÃO PARA CRIAR BARRAS (AGORA AJUSTADA)
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+function criarBarras(lista) {
+    const container = document.getElementById("container");
+    container.innerHTML = "";
+
+    const max = Math.max(...lista);
+    const alturaMaxima = 300;
+
+    lista.forEach(valor => {
+        let bar = document.createElement("div");
+        bar.className = "bar";
+
+        let altura = (valor / max) * alturaMaxima;
+
+        bar.style.height = altura + "px";
+        bar.setAttribute("data-value", valor);
+        container.appendChild(bar);
+    });
+}
+
+/* Delay */
+function esperar(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/* Função auxiliar para recalcular altura proporcional */
+function atualizarAltura(bar, valor, lista) {
+    const max = Math.max(...lista);
+    const alturaMaxima = 300;
+
+    bar.style.height = (valor / max) * alturaMaxima + "px";
+    bar.setAttribute("data-value", valor);
+}
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    BUBBLE SORT
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+async function bubbleSortAnimado(lista) {
+    let bars = document.getElementsByClassName("bar");
+
+    for (let i = 0; i < lista.length - 1; i++) {
+        for (let j = 0; j < lista.length - 1 - i; j++) {
+
+            beep.play();
+            bars[j].style.background = "yellow";
+            bars[j+1].style.background = "yellow";
+            await esperar(250);
+
+            if (lista[j] > lista[j + 1]) {
+                swap.play();
+
+                let temp = lista[j];
+                lista[j] = lista[j + 1];
+                lista[j + 1] = temp;
+
+                bars[j].style.background = "red";
+                bars[j+1].style.background = "red";
+
+                atualizarAltura(bars[j], lista[j], lista);
+                atualizarAltura(bars[j+1], lista[j+1], lista);
+
+                await esperar(250);
+            }
+
+            bars[j].style.background = "cyan";
+            bars[j+1].style.background = "cyan";
+        }
+    }
+}
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    SELECTION SORT
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+async function selectionSortAnimado(lista) {
+    let bars = document.getElementsByClassName("bar");
+
+    for (let i = 0; i < lista.length; i++) {
+        let min = i;
+        bars[min].style.background = "orange";
+
+        for (let j = i + 1; j < lista.length; j++) {
+            beep.play();
+            bars[j].style.background = "yellow";
+            await esperar(200);
+
+            if (lista[j] < lista[min]) {
+                bars[min].style.background = "cyan";
+                min = j;
+                bars[min].style.background = "orange";
+            } else {
+                bars[j].style.background = "cyan";
+            }
+        }
+
+        if (min !== i) {
+            swap.play();
+
+            let temp = lista[i];
+            lista[i] = lista[min];
+            lista[min] = temp;
+
+            atualizarAltura(bars[i], lista[i], lista);
+            atualizarAltura(bars[min], lista[min], lista);
+        }
+
+        bars[i].style.background = "green";
+    }
+}
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    INSERTION SORT
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+async function insertionSortAnimado(lista) {
+    let bars = document.getElementsByClassName("bar");
+
+    for (let i = 1; i < lista.length; i++) {
+        let atual = lista[i];
+        let j = i - 1;
+
+        bars[i].style.background = "yellow";
+        beep.play();
+        await esperar(200);
+
+        while (j >= 0 && lista[j] > atual) {
+            swap.play();
+            lista[j + 1] = lista[j];
+
+            atualizarAltura(bars[j + 1], lista[j + 1], lista);
+            j--;
+            await esperar(200);
+        }
+
+        lista[j + 1] = atual;
+        atualizarAltura(bars[j + 1], atual, lista);
+
+        bars[j + 1].style.background = "green";
+        await esperar(200);
+    }
+}
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    MERGE SORT (SEM ANIMAÇÃO)
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+function mergeSort(lista) {
+    if (lista.length <= 1) return lista;
+
+    const meio = Math.floor(lista.length / 2);
+    const esquerda = mergeSort(lista.slice(0, meio));
+    const direita = mergeSort(lista.slice(meio));
+
+    return merge(esquerda, direita);
+}
+
+function merge(esq, dir) {
+    let result = [], i = 0, j = 0;
+    while (i < esq.length && j < dir.length) {
+        if (esq[i] < dir[j]) result.push(esq[i++]);
+        else result.push(dir[j++]);
+    }
+    return result.concat(esq.slice(i)).concat(dir.slice(j));
+}
+
+/* ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+    INICIAR
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ */
+function iniciar(tipo) {
+    let valores = document.getElementById("valores").value.split(",").map(n => Number(n.trim()));
+    criarBarras(valores);
+
+    if (tipo === "bubble") bubbleSortAnimado(valores);
+    if (tipo === "selection") selectionSortAnimado(valores);
+    if (tipo === "insertion") insertionSortAnimado(valores);
+    if (tipo === "merge") {
+        let resultado = mergeSort(valores);
+        criarBarras(resultado);
+    }
+}
+
+</script>
+
+</body>
+</html>
